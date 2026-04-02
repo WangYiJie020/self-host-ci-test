@@ -1,0 +1,40 @@
+name: Self-hosted Windows Smoke Test
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  self_host_windows_smoke:
+    name: Verify self-hosted Windows runner
+    runs-on:
+      - self-hosted
+      - Windows
+    timeout-minutes: 10
+
+    steps:
+      - name: Print current date
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "UTC time: $([DateTime]::UtcNow.ToString('o'))"
+          Write-Host "Local time: $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz'))"
+
+      - name: Print system information
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "MachineName: $env:COMPUTERNAME"
+          Write-Host "UserName: $env:USERNAME"
+          Write-Host "Runner OS: $env:RUNNER_OS"
+          Write-Host "Processor Architecture: $env:PROCESSOR_ARCHITECTURE"
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object CSName, Caption, Version, BuildNumber, OSArchitecture, LastBootUpTime |
+            Format-List
